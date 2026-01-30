@@ -8,21 +8,31 @@
     <style>
         :root {
             --neon-blue: #00f2ff;
+            --neon-purple: #9d00ff;
             --pure-white: #ffffff;
             --dark-bg: #050608;
             --card-bg: rgba(255, 255, 255, 0.04);
             --border-glass: rgba(255, 255, 255, 0.12);
         }
 
-        /* --- ANIMACIONES --- */
+        /* --- ANIMACIONES DE ENTRADA --- */
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { opacity: 0; transform: translateY(40px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(1000%); }
         }
 
         body {
             background-color: var(--dark-bg);
-            background-image: radial-gradient(circle at 50% 50%, #10121a 0%, #050608 100%);
+            background-image: 
+                radial-gradient(circle at 50% 50%, #10121a 0%, #050608 100%),
+                linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 50px 50px, 50px 50px;
             color: var(--pure-white);
             font-family: 'Rajdhani', sans-serif;
             margin: 0;
@@ -37,140 +47,206 @@
 
         header {
             text-align: center;
-            padding: 50px 0;
-            animation: fadeInUp 0.8s ease-out;
+            padding: 60px 0;
+            animation: fadeInUp 1s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         h1 {
             font-family: 'Orbitron', sans-serif;
             font-size: clamp(2.5rem, 10vw, 4rem);
-            letter-spacing: 6px;
+            letter-spacing: 8px;
             color: var(--neon-blue);
-            text-shadow: 0 0 20px rgba(0, 242, 255, 0.6);
+            text-shadow: 0 0 20px rgba(0, 242, 255, 0.6), 0 0 40px rgba(0, 242, 255, 0.2);
             margin: 0;
+            transition: 0.3s;
         }
 
-        .subtitle {
-            color: var(--pure-white);
-            letter-spacing: 4px;
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            margin-top: 10px;
-            opacity: 0.8;
+        h1:hover {
+            letter-spacing: 12px;
+            text-shadow: 0 0 30px var(--neon-blue);
         }
 
-        /* --- CARRUSEL MANUAL (SIN ERRORES) --- */
+        /* --- TARJETAS CON LUCES REACTIVAS --- */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glass);
+            border-radius: 35px;
+            padding: 45px;
+            margin-bottom: 70px;
+            backdrop-filter: blur(20px);
+            animation: fadeInUp 1s ease-out both;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        /* Efecto de luz al tocar/pasar mouse */
+        .card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 50px rgba(0, 242, 255, 0.15);
+            transform: translateY(-10px) scale(1.01);
+        }
+
+        /* Luz interna dinámica */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 242, 255, 0.05), transparent);
+            transition: 0.5s;
+        }
+
+        .card:hover::before {
+            left: 100%;
+        }
+
+        /* --- CARRUSEL CON EFECTO ZOOM --- */
         .slider-wrapper {
             width: 100%;
-            height: clamp(280px, 65vw, 480px);
+            height: clamp(300px, 70vw, 500px);
             border-radius: 25px;
-            margin: 25px 0;
+            margin: 30px 0;
             border: 2px solid var(--border-glass);
             display: flex;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
             scroll-behavior: smooth;
             scrollbar-width: none;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            cursor: grab;
         }
-
-        .slider-wrapper::-webkit-scrollbar { display: none; }
 
         .slider-wrapper img {
             min-width: 100%;
             height: 100%;
             object-fit: cover;
             scroll-snap-align: start;
+            transition: transform 0.8s ease;
+            filter: brightness(0.8);
+        }
+
+        .slider-wrapper:hover img {
+            filter: brightness(1.1);
         }
 
         .scroll-hint {
             text-align: center;
-            font-size: 1rem;
+            font-size: 1.1rem;
             color: var(--neon-blue);
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 2px;
-            margin: -10px 0 30px 0;
+            letter-spacing: 3px;
+            margin: -15px 0 35px 0;
             animation: pulse 2s infinite;
         }
 
-        @keyframes pulse {
-            0%, 100% { opacity: 0.4; }
-            50% { opacity: 1; }
-        }
-
-        /* --- TARJETAS --- */
-        .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-glass);
-            border-radius: 35px;
-            padding: 40px;
-            margin-bottom: 60px;
-            backdrop-filter: blur(15px);
-            animation: fadeInUp 1s ease-out both;
-        }
-
+        /* --- TEXTOS Y GRILLA --- */
         .tag { 
             color: var(--neon-blue); 
             font-family: 'Orbitron', sans-serif; 
-            font-size: 1.1rem; 
+            font-size: 1.2rem; 
             font-weight: bold; 
-            display: inline-block;
-            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(0, 242, 255, 0.5);
         }
         
         h2 { 
-            margin: 10px 0; 
-            font-size: 2.2rem; 
-            color: var(--pure-white);
-            text-transform: uppercase;
+            margin: 15px 0; 
+            font-size: 2.5rem; 
             font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(90deg, #fff, var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .phase-desc {
-            font-size: 1.4rem; /* LETRA MÁS GRANDE */
+            font-size: 1.4rem;
             color: #d1d1d1;
-            margin-bottom: 30px;
-            line-height: 1.5;
+            margin-bottom: 35px;
+            line-height: 1.6;
+            text-align: justify;
         }
 
-        /* --- GRILLA DE INFO --- */
         .info-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
             gap: 25px;
         }
 
         .info-item {
-            background: rgba(255, 255, 255, 0.03);
-            border-left: 5px solid var(--neon-blue);
-            padding: 20px;
-            border-radius: 15px;
+            background: rgba(0, 242, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-left: 6px solid var(--neon-blue);
+            padding: 25px;
+            border-radius: 20px;
+            transition: 0.3s;
+        }
+
+        .info-item:hover {
+            background: rgba(0, 242, 255, 0.08);
+            transform: translateX(10px);
         }
 
         .info-item b {
             display: block;
             color: var(--neon-blue);
-            font-size: 1rem;
+            font-size: 1.1rem;
             text-transform: uppercase;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
+            margin-bottom: 10px;
         }
 
         .info-item span {
-            font-size: 1.3rem; /* LETRA MÁS GRANDE */
+            font-size: 1.4rem;
             color: var(--pure-white);
             font-weight: 600;
         }
 
         footer {
             text-align: center;
-            padding: 60px 0;
-            font-size: 1rem;
-            letter-spacing: 3px;
+            padding: 80px 0;
+            font-size: 1.1rem;
+            letter-spacing: 5px;
             color: var(--neon-blue);
-            opacity: 0.6;
+            text-shadow: 0 0 10px var(--neon-blue);
+            opacity: 0.7;
         }
+
+        /* --- MEDIA QUERIES --- */
+        @media (max-width: 600px) {
+            .card { padding: 25px; }
+            h2 { font-size: 1.8rem; }
+            .phase-desc { font-size: 1.2rem; }
+        }
+        .video-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2; /* Va detrás de todo */
+    overflow: hidden;
+}
+
+#bgVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Hace que el video llene la pantalla sin deformarse */
+    filter: brightness(0.4); /* Oscurece el video para que la letra blanca se lea bien */
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, transparent 20%, var(--dark-bg) 90%);
+    z-index: -1;
+}
+
+/* Ajuste para que el cuerpo sea transparente y se vea el video */
+body {
+    background: transparent !important; 
+}
     </style>
 </head>
 <body>
@@ -196,12 +272,14 @@
         <div class="card" style="animation-delay: 0.4s;">
             <span class="tag">// FASE 02: COSECHA</span>
             <h2>Cosecha Inteligente</h2>
-            <p class="phase-desc">Recolección manual en punto "Negro Brillante". La recolección se basa en el análisis visual del espectro de madurez. Implementamos un protocolo de cosecha selectiva donde solo los frutos en estado 6 (Negro Brillante) son recolectados para garantizar la máxima concentración de sólidos solubles. El control se valida mediante refractometría digital, asegurando un estándar de 12.5° Brix, lo que garantiza el equilibrio perfecto entre acidez y dulzor para el consumidor final.</p>
+            <p class="phase-desc">Recolección manual en punto "Negro Brillante". Implementamos un protocolo de cosecha selectiva validado mediante refractometría digital, asegurando un estándar de 12.5° Brix para el equilibrio perfecto entre acidez y dulzor.</p>
             
             <div class="slider-wrapper">
                 <img src="cosecha1.png" alt="Cosecha 1">
-                <img src="cosecha2.png" alt="Cosecha 2"> <img src="cosecha3.jpeg" alt="Cosecha 3"> </div>
-            <div class="scroll-hint">← DESLIZA PARA VER PROCESO →</div>
+                <img src="cosecha2.png" alt="Cosecha 2">
+                <img src="cosecha3.jpeg" alt="Cosecha 3">
+            </div>
+            <div class="scroll-hint">← DESLIZA PARA ANALIZAR →</div>
 
             <div class="info-grid">
                 <div class="info-item"><b>Indicador</b><span>Negro Brillante</span></div>
@@ -213,7 +291,7 @@
         <div class="card" style="animation-delay: 0.6s;">
             <span class="tag">// FASE 03: CALIDAD</span>
             <h2>Selección y Limpieza</h2>
-            <p class="phase-desc">Clasificación por firmeza y eliminación de impurezas mediante aire ionizado frío para exportación.</p>
+            <p class="phase-desc">Clasificación por firmeza y eliminación de impurezas mediante aire ionizado frío para exportación. Poscosecha automatizada.</p>
             
             <div class="slider-wrapper">
                 <img src="calidad1.png" alt="Selección">
@@ -231,7 +309,9 @@
         <div class="card" style="animation-delay: 0.8s;">
             <span class="tag">// FASE 04: LOGÍSTICA</span>
             <h2>Sistemas IoT</h2>
-            <p class="phase-desc">Seguimiento en tiempo real con Blockchain. Sensores IoT activos para asegurar frescura total.</p>
+            <p class="phase-desc">sta fase representa la convergencia entre el mundo físico y el digital. Utilizamos Sistemas IoT (Internet de las Cosas) mediante sensores de precisión que viajan con el cargamento. Estos dispositivos miden constantemente la temperatura y humedad, enviando alertas si se rompe la cadena de frío (fuera del rango de 2°C - 4°C).
+
+La gran innovación es la integración con Blockchain. Cada dato recolectado por los sensores se registra como un bloque de información encriptado que nadie puede borrar ni modificar. Esto garantiza que, cuando el consumidor escanea el código QR, tiene la certeza absoluta de que la mora que tiene en sus manos ha sido tratada con los más altos estándares de frescura desde que salió de la finca.</p>
             
             <div class="slider-wrapper">
                 <img src="iot1.png" alt="Sensores">
@@ -240,7 +320,7 @@
             <div class="scroll-hint">← DESLIZA PARA VER TECNOLOGÍA →</div>
 
             <div class="info-grid">
-                <div class="info-item"><b>Red IoT</b><span>Monitoreo 24/7 Satelital</span></div>
+                <div class="info-item"><b>Red IoT</b><span>Monitoreo Satelital</span></div>
                 <div class="info-item"><b>Seguridad</b><span>Blockchain Inalterable</span></div>
                 <div class="info-item"><b>Salida</b><span>QR Despacho Activo</span></div>
             </div>
@@ -251,4 +331,11 @@
     <footer>BLOCKCHAIN CORE | MORATRACK AGROMÁTICA 2026</footer>
 
 </body>
+<div class="video-background">
+    <video autoplay muted loop playsinline id="bgVideo">
+        <source src="fondo.mp4" type="video/mp4">
+        Tu navegador no soporta videos.
+    </video>
+    <div class="overlay"></div>
+</div>
 </html>
